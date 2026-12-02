@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Station (Simulation G0281 Core)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD Bar -->
+    <header class="hud-bar" id="hudBar">
+      <div class="hud-brand">
+        <span class="badge-code">G0281 CORE</span>
+        <h1>WEATHER STATION</h1>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="hud-card">
+          <span class="hud-label">LEVEL</span>
+          <span class="hud-value" id="hudLevel">1 / 2</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">SENSORS</span>
+          <span class="hud-value" id="hudSensors">0 / 3</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="hudScore">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">TIMER</span>
+          <span class="hud-value" id="hudTimer">TRAINING</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btnRestartLevel" class="btn btn-secondary" title="Restart Current Level">
+          Restart Level
+        </button>
+        <button id="btnRestartGame" class="btn btn-outline" title="Reset Full Simulation">
+          Full Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Single-Screen Workspace -->
+    <main class="main-stage">
+      <!-- Left: Interactive 2D Simulation Canvas -->
+      <section class="canvas-wrapper">
+        <canvas id="gameCanvas" width="760" height="520"></canvas>
+
+        <!-- Dynamic Objective Banner -->
+        <div class="objective-strip" id="objectiveStrip">
+          <span class="pulse-dot"></span>
+          <span id="objectiveText">Move the field drone (WASD / Arrows) to deploy all 3 atmospheric sensors on target pads.</span>
+        </div>
+
+        <!-- Overlay Modal for Start / Level Clear / Win / Lose -->
+        <div class="overlay-screen" id="overlayScreen">
+          <div class="overlay-card">
+            <div class="overlay-tag" id="overlayTag">SIMULATION G0281</div>
+            <h2 id="overlayTitle">Weather Station Operations</h2>
+            <p id="overlayBody">
+              Deploy atmospheric sensors across the field grid, inspect live telemetry readings, and forecast the incoming weather pattern.
+            </p>
+            <div class="overlay-stats hidden" id="overlayStats">
+              <div><span>Final Score</span><strong id="finalScore">0</strong></div>
+              <div><span>Accuracy</span><strong id="finalStatus">VERIFIED</strong></div>
+            </div>
+            <div class="overlay-buttons">
+              <button id="btnOverlayPrimary" class="btn btn-primary">Start Level 1 (Training)</button>
+              <button id="btnOverlaySecondary" class="btn btn-secondary hidden">Restart Simulation</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Telemetry & Weather Prediction Console -->
+      <aside class="telemetry-panel">
+        <div class="panel-section">
+          <div class="panel-header">
+            <h3>SENSOR TELEMETRY</h3>
+            <span class="status-pill" id="telemetryStatus">OFFLINE</span>
+          </div>
+          <p class="panel-hint" id="telemetryHint">
+            Deploy sensors on the map pads to unlock live readings.
+          </p>
+
+          <div class="sensor-readouts">
+            <div class="readout-box" id="cardTemp">
+              <div class="readout-top">
+                <span class="sensor-tag tag-temp">T-01</span>
+                <span class="sensor-name">THERMOMETER</span>
+              </div>
+              <div class="readout-val" id="valTemp">-- °C</div>
+              <div class="readout-sub" id="subTemp">Awaiting deployment</div>
+            </div>
+
+            <div class="readout-box" id="cardPress">
+              <div class="readout-top">
+                <span class="sensor-tag tag-press">B-02</span>
+                <span class="sensor-name">BAROMETER</span>
+              </div>
+              <div class="readout-val" id="valPress">-- hPa</div>
+              <div class="readout-sub" id="subPress">Awaiting deployment</div>
+            </div>
+
+            <div class="readout-box" id="cardHumid">
+              <div class="readout-top">
+                <span class="sensor-tag tag-humid">H-03</span>
+                <span class="sensor-name">HYGROMETER</span>
+              </div>
+              <div class="readout-val" id="valHumid">-- %</div>
+              <div class="readout-sub" id="subHumid">Awaiting deployment</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meteorological Reference Matrix -->
+        <div class="panel-section reference-box">
+          <div class="panel-header">
+            <h3>FORECAST MATRIX</h3>
+            <span class="mini-label">GUIDE</span>
+          </div>
+          <ul class="matrix-list">
+            <li><strong>Clear Sunny:</strong> Temp &gt; 26°C, Press &gt; 1015 hPa, Humid &lt; 45%</li>
+            <li><strong>Heavy Rain:</strong> Temp 14–22°C, Press &lt; 1002 hPa, Humid &gt; 80%</li>
+            <li><strong>Thunderstorm:</strong> Temp &gt; 25°C, Press &lt; 996 hPa, Humid &gt; 85%</li>
+            <li><strong>Blizzard / Frost:</strong> Temp &lt; 0°C, Press &lt; 1005 hPa, Humid &gt; 70%</li>
+          </ul>
+        </div>
+
+        <!-- Weather Prediction Controls -->
+        <div class="panel-section prediction-box" id="predictionSection">
+          <div class="panel-header">
+            <h3>SUBMIT FORECAST</h3>
+            <span class="status-pill locked" id="forecastLock">LOCKED</span>
+          </div>
+          <div class="forecast-grid">
+            <button class="forecast-btn" data-weather="Clear Sunny" disabled>
+              <span class="w-icon">☀️</span>
+              <span>Clear Sunny</span>
+            </button>
+            <button class="forecast-btn" data-weather="Heavy Rain" disabled>
+              <span class="w-icon">🌧️</span>
+              <span>Heavy Rain</span>
+            </button>
+            <button class="forecast-btn" data-weather="Thunderstorm" disabled>
+              <span class="w-icon">⛈️</span>
+              <span>Thunderstorm</span>
+            </button>
+            <button class="forecast-btn" data-weather="Blizzard / Frost" disabled>
+              <span class="w-icon">❄️</span>
+              <span>Blizzard / Frost</span>
+            </button>
+          </div>
+          <div class="feedback-banner" id="feedbackBanner"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
