@@ -9,6 +9,9 @@ A single-screen 2D HTML5 Canvas meteorological simulation game built with separa
 ## Gameplay & Mechanics
 - **Controls:** `WASD` or `Arrow Keys` to pilot the meteorological field drone.
 - **Level 1 (Training):** Single-screen layout with no timer. Deploy the **Thermometer (`T-01`)**, **Barometer (`B-02`)**, and **Hygrometer (`H-03`)** onto their target pads, read the unlocked telemetry values, match them against the **Forecast Matrix**, and submit the correct weather prediction.
-- **Level 2 (Escalation):** Adds moving storm hazard blockers (which deduct 5 seconds and 50 points upon collision) and a **45-second** countdown timer.
+- **Level 2 (Escalation):** Adds moving storm hazard blockers and a **45-second** countdown timer.
+- **Level 3 (Severe Weather):** Uses a tighter **40-second** timer, more hazards, and more obstacles.
+- **Level 4 (Storm Front):** Uses a **32-second** timer, faster blockers, and a denser obstacle layout.
+- **Level 5 (Core Storm):** Final mission with a **25-second** timer, rapid hazards, and the most complex route.
 - **HUD & States:** Tracks current level, deployed sensors, score, countdown timer, level/full restart controls, and complete win/lose overlays.
 # weather-station

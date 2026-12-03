@@ -1,7 +1,7 @@
 /**
  * Weather Station (Simulation G0281 Core)
  * Single-screen 2D HTML5 Canvas simulation with sprite collision,
- * sensor deployment, telemetry interpretation, and 2-level progression.
+ * sensor deployment, telemetry interpretation, and 5-level progression.
  */
 
 const canvas = document.getElementById("gameCanvas");
@@ -100,7 +100,7 @@ const state = {
   level: 1,
   score: 0,
   levelStartScore: 0,
-  timeLimit: null, // null for Level 1 (no time pressure), 45s for Level 2
+  timeLimit: null,
   timeLeft: 0,
   lastTimestamp: 0,
   scenario: null,
@@ -160,7 +160,7 @@ function pickScenario(previousType = null) {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-// Initialize Level 1 or Level 2
+// Initialize one of five progressively harder levels
 function initLevel(levelNum) {
   const prevScenarioType = state.scenario ? state.scenario.type : null;
   state.level = levelNum;
@@ -195,7 +195,7 @@ function initLevel(levelNum) {
 
     state.blockers = [];
     objectiveText.textContent = "TRAINING MODE: Fly over all 3 sensor pads (T-01, B-02, H-03) to collect atmospheric telemetry.";
-  } else {
+  } else if (levelNum === 2) {
     // LEVEL 2: Escalated layout with moving blockers and tighter timing (45 seconds)
     state.timeLimit = 45;
     state.timeLeft = 45;
@@ -219,6 +219,86 @@ function initLevel(levelNum) {
     ];
 
     objectiveText.textContent = "ALERT: Avoid moving storm blockers (-5s & knockback) and deploy all 3 sensors before time expires!";
+  } else if (levelNum === 3) {
+    state.timeLimit = 40;
+    state.timeLeft = 40;
+
+    state.pads = [
+      { id: "temp", code: "T-01", label: "Thermometer", x: 650, y: 105, radius: 25, deployed: false, color: "#f87171" },
+      { id: "press", code: "B-02", label: "Barometer", x: 360, y: 410, radius: 25, deployed: false, color: "#38bdf8" },
+      { id: "humid", code: "H-03", label: "Hygrometer", x: 650, y: 420, radius: 25, deployed: false, color: "#2dd4bf" }
+    ];
+
+    state.staticObstacles = [
+      { x: 230, y: 55, w: 22, h: 145 },
+      { x: 230, y: 320, w: 22, h: 145 },
+      { x: 480, y: 205, w: 130, h: 22 }
+    ];
+
+    state.blockers = [
+      { x: 310, y: 70, w: 34, h: 34, vx: 0, vy: 230, minY: 45, maxY: 440 },
+      { x: 430, y: 420, w: 34, h: 34, vx: 0, vy: -260, minY: 45, maxY: 440 },
+      { x: 360, y: 175, w: 36, h: 28, vx: 250, vy: 0, minX: 290, maxX: 675 },
+      { x: 570, y: 300, w: 34, h: 34, vx: -220, vy: 0, minX: 500, maxX: 700 }
+    ];
+
+    objectiveText.textContent = "SEVERE WEATHER: Faster blockers, a denser field, and a 40-second deployment window.";
+  } else if (levelNum === 4) {
+    state.timeLimit = 32;
+    state.timeLeft = 32;
+
+    state.pads = [
+      { id: "temp", code: "T-01", label: "Thermometer", x: 675, y: 90, radius: 24, deployed: false, color: "#f87171" },
+      { id: "press", code: "B-02", label: "Barometer", x: 670, y: 260, radius: 24, deployed: false, color: "#38bdf8" },
+      { id: "humid", code: "H-03", label: "Hygrometer", x: 675, y: 440, radius: 24, deployed: false, color: "#2dd4bf" }
+    ];
+
+    state.staticObstacles = [
+      { x: 200, y: 130, w: 22, h: 260 },
+      { x: 330, y: 55, w: 22, h: 145 },
+      { x: 330, y: 320, w: 22, h: 145 },
+      { x: 440, y: 205, w: 150, h: 22 }
+    ];
+
+    state.blockers = [
+      { x: 250, y: 60, w: 32, h: 32, vx: 0, vy: 285, minY: 45, maxY: 440 },
+      { x: 390, y: 420, w: 32, h: 32, vx: 0, vy: -300, minY: 45, maxY: 440 },
+      { x: 470, y: 125, w: 34, h: 28, vx: 290, vy: 0, minX: 360, maxX: 700 },
+      { x: 470, y: 330, w: 34, h: 28, vx: -275, vy: 0, minX: 360, maxX: 700 },
+      { x: 560, y: 205, w: 32, h: 32, vx: 0, vy: 260, minY: 155, maxY: 390 }
+    ];
+
+    objectiveText.textContent = "STORM FRONT: High-speed hazards guard the eastern route. Complete the mission in 32 seconds.";
+  } else {
+    state.timeLimit = 25;
+    state.timeLeft = 25;
+
+    state.pads = [
+      { id: "temp", code: "T-01", label: "Thermometer", x: 700, y: 80, radius: 23, deployed: false, color: "#f87171" },
+      { id: "press", code: "B-02", label: "Barometer", x: 700, y: 260, radius: 23, deployed: false, color: "#38bdf8" },
+      { id: "humid", code: "H-03", label: "Hygrometer", x: 700, y: 440, radius: 23, deployed: false, color: "#2dd4bf" }
+    ];
+
+    state.staticObstacles = [
+      { x: 180, y: 55, w: 22, h: 150 },
+      { x: 180, y: 315, w: 22, h: 150 },
+      { x: 300, y: 160, w: 22, h: 200 },
+      { x: 420, y: 55, w: 22, h: 145 },
+      { x: 420, y: 320, w: 22, h: 145 },
+      { x: 540, y: 160, w: 150, h: 22 },
+      { x: 540, y: 340, w: 150, h: 22 }
+    ];
+
+    state.blockers = [
+      { x: 230, y: 55, w: 30, h: 30, vx: 0, vy: 330, minY: 45, maxY: 440 },
+      { x: 350, y: 420, w: 30, h: 30, vx: 0, vy: -320, minY: 45, maxY: 440 },
+      { x: 470, y: 115, w: 32, h: 26, vx: 340, vy: 0, minX: 360, maxX: 700 },
+      { x: 470, y: 390, w: 32, h: 26, vx: -330, vy: 0, minX: 360, maxX: 700 },
+      { x: 610, y: 215, w: 30, h: 30, vx: 0, vy: 300, minY: 185, maxY: 405 },
+      { x: 530, y: 250, w: 32, h: 32, vx: 310, vy: 0, minX: 450, maxX: 700 }
+    ];
+
+    objectiveText.textContent = "CORE STORM: Final mission - navigate six rapid hazards and deploy every sensor in 25 seconds.";
   }
 
   overlayScreen.classList.add("hidden");
@@ -277,18 +357,19 @@ function activateSensorTelemetry(padId) {
 function handleForecastSubmission(chosenWeather) {
   if (chosenWeather === state.scenario.type) {
     // Correct Prediction
-    const timeBonus = state.level === 2 ? Math.ceil(state.timeLeft) * 15 : 150;
+    const timeBonus = state.timeLimit === null ? 150 : Math.ceil(state.timeLeft) * 15;
     state.score += 300 + timeBonus;
     updateHUD();
 
-    if (state.level === 1) {
+    if (state.level < 5) {
+      const nextLevel = state.level + 1;
       state.mode = "LEVEL_CLEAR";
       showOverlay(
-        "LEVEL 1 COMPLETE",
-        "Training Forecast Verified!",
-        `Accurate prediction (${state.scenario.type}). You earned +${300 + timeBonus} pts. Ready for Level 2 with moving storm blockers and a 45-second countdown?`,
-        "Launch Level 2",
-        () => initLevel(2),
+        `LEVEL ${state.level} COMPLETE`,
+        "Forecast Verified!",
+        `Accurate prediction (${state.scenario.type}). You earned +${300 + timeBonus} pts. Ready for Level ${nextLevel}?`,
+        `Launch Level ${nextLevel}`,
+        () => initLevel(nextLevel),
         false
       );
     } else {
@@ -308,8 +389,9 @@ function handleForecastSubmission(chosenWeather) {
   } else {
     // Incorrect Prediction
     state.score = Math.max(0, state.score - 75);
-    if (state.level === 2) {
-      state.timeLeft = Math.max(1, state.timeLeft - 5);
+    if (state.timeLimit !== null) {
+      const penalty = state.level >= 5 ? 7 : state.level >= 4 ? 6 : 5;
+      state.timeLeft = Math.max(1, state.timeLeft - penalty);
     }
     updateHUD();
     feedbackBanner.textContent = `Incorrect (${chosenWeather}). Check the Forecast Matrix! (-75 pts)`;
@@ -337,7 +419,7 @@ function showOverlay(tag, title, body, primaryLabel, primaryAction, showStats) {
 }
 
 function updateHUD() {
-  hudLevel.textContent = `${state.level} / 2`;
+  hudLevel.textContent = `${state.level} / 5`;
   const deployed = state.pads.filter((p) => p.deployed).length;
   hudSensors.textContent = `${deployed} / ${state.pads.length}`;
   hudScore.textContent = state.score;
@@ -385,7 +467,7 @@ function spawnBurst(x, y, color) {
 function update(dt) {
   if (state.mode !== "PLAYING") return;
 
-  // Timer Update in Level 2
+  // Countdown timer for timed levels
   if (state.timeLimit !== null) {
     state.timeLeft -= dt;
     if (state.timeLeft <= 0) {
@@ -396,10 +478,10 @@ function update(dt) {
         "SIMULATION FAILED",
         "Storm Window Expired",
         "Time ran out before the weather forecast could be verified. Watch out for moving blockers and deploy sensors quickly!",
-        "Retry Level 2",
+        `Retry Level ${state.level}`,
         () => {
           state.score = state.levelStartScore;
-          initLevel(2);
+          initLevel(state.level);
         },
         true
       );
@@ -437,7 +519,7 @@ function update(dt) {
   if (!blockedX) p.x = nextX;
   if (!blockedY) p.y = nextY;
 
-  // Update Moving Blockers (Level 2)
+  // Update Moving Blockers
   for (const b of state.blockers) {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
@@ -597,7 +679,7 @@ function draw(timestamp) {
     ctx.fillText(`${pad.code} ${pad.deployed ? "[OK]" : ""}`, pad.x, pad.y + pad.radius + 16);
   }
 
-  // 5. Moving Storm Blockers (Level 2)
+  // 5. Moving Storm Blockers
   for (const b of state.blockers) {
     ctx.fillStyle = "rgba(239, 68, 68, 0.24)";
     ctx.strokeStyle = "#f87171";
