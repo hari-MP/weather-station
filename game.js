@@ -174,9 +174,16 @@ function togglePause() {
   updatePauseButton();
 }
 
-window.addEventListener("blur", clearPressedKeys);
+window.addEventListener("blur", () => {
+  clearPressedKeys();
+  if (state.mode === "PLAYING") togglePause();
+});
+
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) clearPressedKeys();
+  if (document.hidden) {
+    clearPressedKeys();
+    if (state.mode === "PLAYING") togglePause();
+  }
 });
 
 // Button Listeners
