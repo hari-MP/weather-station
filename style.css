@@ -248,6 +248,38 @@ body {
   flex-shrink: 0;
 }
 
+.touch-controls {
+  display: none;
+}
+
+@media (any-pointer: coarse) and (max-width: 760px) {
+  .touch-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 54px);
+    grid-template-rows: repeat(2, 48px);
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    background: #0d1a2d;
+    border-top: 1px solid var(--border-subtle);
+    touch-action: none;
+  }
+
+  .touch-controls button {
+    border: 1px solid #2b456b;
+    border-radius: 8px;
+    background: #16263d;
+    color: var(--text-main);
+    font-size: 1.1rem;
+    font-weight: 700;
+    touch-action: none;
+  }
+
+  .touch-controls button:nth-child(1) {
+    grid-column: 2;
+  }
+}
+
 /* Overlay Modal */
 .overlay-screen {
   position: absolute;

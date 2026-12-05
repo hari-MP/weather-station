@@ -158,6 +158,22 @@ window.addEventListener("keyup", (e) => {
   state.keys[e.key.toLowerCase()] = false;
 });
 
+document.querySelectorAll(".touch-controls button").forEach((button) => {
+  const key = button.dataset.key;
+  button.addEventListener("pointerdown", (e) => {
+    if (state.mode !== "PLAYING") return;
+    e.preventDefault();
+    state.keys[key] = true;
+    button.setPointerCapture(e.pointerId);
+  });
+
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+    button.addEventListener(eventName, () => {
+      state.keys[key] = false;
+    });
+  });
+});
+
 function clearPressedKeys() {
   state.keys = {};
 }
