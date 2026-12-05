@@ -43,6 +43,14 @@ body {
   flex-direction: column;
 }
 
+.noscript-warning {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: #0b1525;
+  color: var(--accent-amber);
+  text-align: center;
+}
+
 html:fullscreen .app-shell {
   max-width: none;
   min-height: 100vh;
