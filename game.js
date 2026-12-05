@@ -13,6 +13,7 @@ const hudSensors = document.getElementById("hudSensors");
 const hudScore = document.getElementById("hudScore");
 const hudBest = document.getElementById("hudBest");
 const hudTimer = document.getElementById("hudTimer");
+const timerProgress = document.getElementById("timerProgress");
 const objectiveText = document.getElementById("objectiveText");
 
 const BEST_SCORE_KEY = "weatherStationBestScore";
@@ -459,12 +460,18 @@ function updateHUD() {
   if (state.timeLimit === null) {
     hudTimer.textContent = "TRAINING";
     hudTimer.className = "hud-value";
+    timerProgress.style.width = "100%";
+    timerProgress.className = "timer-progress";
   } else {
     hudTimer.textContent = `${state.timeLeft.toFixed(1)}s`;
+    timerProgress.style.width = `${Math.max(0, state.timeLeft / state.timeLimit) * 100}%`;
+    timerProgress.className = "timer-progress";
     if (state.timeLeft <= 10) {
       hudTimer.className = "hud-value danger";
+      timerProgress.classList.add("danger");
     } else if (state.timeLeft <= 20) {
       hudTimer.className = "hud-value warning";
+      timerProgress.classList.add("warning");
     } else {
       hudTimer.className = "hud-value";
     }

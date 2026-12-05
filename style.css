@@ -120,6 +120,30 @@ body {
   animation: blinkText 0.8s infinite alternate;
 }
 
+.timer-track {
+  height: 4px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.timer-progress {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-teal);
+  transition: width 0.12s linear, background-color 0.2s ease;
+}
+
+.timer-progress.warning {
+  background: var(--accent-amber);
+}
+
+.timer-progress.danger {
+  background: var(--accent-danger);
+}
+
 @keyframes blinkText {
   from { opacity: 1; }
   to { opacity: 0.45; }
