@@ -251,9 +251,27 @@ forecastBtns.forEach((btn) => {
 });
 
 // Helper: Pick Random Scenario (avoiding immediate repeat across levels)
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
 function pickScenario(previousType = null) {
   const candidates = WEATHER_SCENARIOS.filter((s) => s.type !== previousType);
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  const scenario = candidates[Math.floor(Math.random() * candidates.length)];
+  const readingRanges = {
+    "Clear Sunny": { temp: [27, 35], press: [1016, 1030], humid: [20, 44] },
+    "Heavy Rain": { temp: [14, 22], press: [990, 1001], humid: [81, 100] },
+    Thunderstorm: { temp: [26, 35], press: [970, 995], humid: [86, 100] },
+    "Blizzard / Frost": { temp: [-15, -1], press: [980, 1004], humid: [71, 100] }
+  };
+  const ranges = readingRanges[scenario.type];
+
+  return {
+    ...scenario,
+    temp: randomInt(...ranges.temp),
+    press: randomInt(...ranges.press),
+    humid: randomInt(...ranges.humid)
+  };
 }
 
 // Initialize one of five progressively harder levels

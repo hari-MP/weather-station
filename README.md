@@ -13,5 +13,6 @@ A single-screen 2D HTML5 Canvas meteorological simulation game built with separa
 - **Level 3 (Severe Weather):** Uses a tighter **40-second** timer, more hazards, and more obstacles.
 - **Level 4 (Storm Front):** Uses a **32-second** timer, faster blockers, and a denser obstacle layout.
 - **Level 5 (Core Storm):** Final mission with a **25-second** timer, rapid hazards, and the most complex route.
+- **Replay Variety:** Telemetry readings vary each time while staying within the correct forecast category.
 - **HUD & States:** Tracks current level, deployed sensors, current and saved best scores, a color-coded countdown bar, level/full restart controls, and complete win/lose overlays.
 # weather-station
