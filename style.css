@@ -339,6 +339,20 @@ html:fullscreen .app-shell {
   margin-bottom: 18px;
 }
 
+.overlay-card .control-hint {
+  font-size: 0.78rem;
+  margin-bottom: 18px;
+}
+
+.control-hint kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: #0b1525;
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+}
+
 .overlay-stats {
   display: flex;
   justify-content: space-around;
