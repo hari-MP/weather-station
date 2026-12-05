@@ -40,6 +40,7 @@ const btnOverlayPrimary = document.getElementById("btnOverlayPrimary");
 const btnOverlaySecondary = document.getElementById("btnOverlaySecondary");
 
 // Top Action Buttons
+const btnPause = document.getElementById("btnPause");
 const btnRestartLevel = document.getElementById("btnRestartLevel");
 const btnRestartGame = document.getElementById("btnRestartGame");
 
@@ -151,12 +152,31 @@ function clearPressedKeys() {
   state.keys = {};
 }
 
+function updatePauseButton() {
+  const isPaused = state.mode === "PAUSED";
+  btnPause.textContent = isPaused ? "Resume" : "Pause";
+  btnPause.disabled = state.mode !== "PLAYING" && !isPaused;
+}
+
+function togglePause() {
+  if (state.mode === "PLAYING") {
+    state.mode = "PAUSED";
+    clearPressedKeys();
+  } else if (state.mode === "PAUSED") {
+    state.mode = "PLAYING";
+    state.lastTimestamp = 0;
+  }
+  updatePauseButton();
+}
+
 window.addEventListener("blur", clearPressedKeys);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearPressedKeys();
 });
 
 // Button Listeners
+btnPause.addEventListener("click", togglePause);
+
 btnRestartLevel.addEventListener("click", () => {
   state.score = state.levelStartScore;
   initLevel(state.level);
@@ -424,6 +444,7 @@ function handleForecastSubmission(chosenWeather) {
 }
 
 function showOverlay(tag, title, body, primaryLabel, primaryAction, showStats) {
+  updatePauseButton();
   overlayTag.textContent = tag;
   overlayTitle.textContent = title;
   overlayBody.textContent = body;
@@ -443,6 +464,7 @@ function showOverlay(tag, title, body, primaryLabel, primaryAction, showStats) {
 }
 
 function updateHUD() {
+  updatePauseButton();
   hudLevel.textContent = `${state.level} / 5`;
   const deployed = state.pads.filter((p) => p.deployed).length;
   hudSensors.textContent = `${deployed} / ${state.pads.length}`;
