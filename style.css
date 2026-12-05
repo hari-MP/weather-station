@@ -145,6 +145,12 @@ body {
   transform: scale(0.97);
 }
 
+.btn:focus-visible,
+.forecast-btn:focus-visible {
+  outline: 3px solid var(--accent-amber);
+  outline-offset: 3px;
+}
+
 .btn-primary {
   background: linear-gradient(135deg, #0284c7, #0ea5e9);
   color: #ffffff;
