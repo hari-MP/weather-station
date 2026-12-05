@@ -6,6 +6,7 @@
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 // HUD Elements
 const hudLevel = document.getElementById("hudLevel");
@@ -772,7 +773,7 @@ function draw(timestamp) {
   }
 
   // 4. Sensor Deployment Pads
-  const pulse = Math.sin(timestamp * 0.005) * 4;
+  const pulse = prefersReducedMotion.matches ? 0 : Math.sin(timestamp * 0.005) * 4;
   for (const pad of state.pads) {
     // Outer Target Ring
     ctx.beginPath();
@@ -868,12 +869,14 @@ function draw(timestamp) {
   }
 
   // 7. Particle Effects
-  for (const pt of state.particles) {
-    ctx.globalAlpha = Math.max(0, pt.life / 0.55);
-    ctx.fillStyle = pt.color;
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
-    ctx.fill();
+  if (!prefersReducedMotion.matches) {
+    for (const pt of state.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / 0.55);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.globalAlpha = 1;
 }
