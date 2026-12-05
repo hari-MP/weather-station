@@ -118,6 +118,7 @@ const state = {
   bestScore: loadBestScore(),
   timeLimit: null,
   timeLeft: 0,
+  timerWarningAnnounced: false,
   lastTimestamp: 0,
   scenario: null,
   player: {
@@ -224,6 +225,7 @@ function initLevel(levelNum) {
   state.scenario = pickScenario(prevScenarioType);
   state.mode = "PLAYING";
   state.particles = [];
+  state.timerWarningAnnounced = false;
 
   // Reset Player Drone
   state.player.x = 85;
@@ -543,6 +545,10 @@ function update(dt) {
   // Countdown timer for timed levels
   if (state.timeLimit !== null) {
     state.timeLeft -= dt;
+    if (state.timeLeft <= 10 && !state.timerWarningAnnounced) {
+      state.timerWarningAnnounced = true;
+      objectiveText.textContent = "WARNING: Less than 10 seconds remain. Deploy the sensors and submit your forecast!";
+    }
     if (state.timeLeft <= 0) {
       state.timeLeft = 0;
       state.mode = "LOSE";
