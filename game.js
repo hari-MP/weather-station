@@ -11,8 +11,21 @@ const ctx = canvas.getContext("2d");
 const hudLevel = document.getElementById("hudLevel");
 const hudSensors = document.getElementById("hudSensors");
 const hudScore = document.getElementById("hudScore");
+const hudBest = document.getElementById("hudBest");
 const hudTimer = document.getElementById("hudTimer");
 const objectiveText = document.getElementById("objectiveText");
+
+const BEST_SCORE_KEY = "weatherStationBestScore";
+
+function loadBestScore() {
+  try {
+    const savedScore = Number(localStorage.getItem(BEST_SCORE_KEY));
+    return Number.isFinite(savedScore) && savedScore >= 0 ? Math.floor(savedScore) : 0;
+  } catch (error) {
+    console.warn("Unable to load the saved best score.", error);
+    return 0;
+  }
+}
 
 // Overlay Elements
 const overlayScreen = document.getElementById("overlayScreen");
@@ -100,6 +113,7 @@ const state = {
   level: 1,
   score: 0,
   levelStartScore: 0,
+  bestScore: loadBestScore(),
   timeLimit: null,
   timeLeft: 0,
   lastTimestamp: 0,
@@ -432,6 +446,15 @@ function updateHUD() {
   const deployed = state.pads.filter((p) => p.deployed).length;
   hudSensors.textContent = `${deployed} / ${state.pads.length}`;
   hudScore.textContent = state.score;
+  if (state.score > state.bestScore) {
+    state.bestScore = state.score;
+    try {
+      localStorage.setItem(BEST_SCORE_KEY, String(state.bestScore));
+    } catch (error) {
+      console.warn("Unable to save the best score.", error);
+    }
+  }
+  hudBest.textContent = state.bestScore;
 
   if (state.timeLimit === null) {
     hudTimer.textContent = "TRAINING";
