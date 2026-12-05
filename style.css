@@ -541,6 +541,43 @@ body {
   }
 }
 
+@media (max-width: 640px) {
+  body {
+    align-items: flex-start;
+    padding: 6px;
+  }
+
+  .hud-bar {
+    padding: 12px;
+  }
+
+  .hud-brand h1 {
+    font-size: 1rem;
+  }
+
+  .hud-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .hud-card {
+    min-width: 0;
+  }
+
+  .hud-actions {
+    width: 100%;
+  }
+
+  .hud-actions .btn {
+    flex: 1;
+  }
+
+  .telemetry-panel {
+    padding: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
