@@ -43,6 +43,23 @@ const btnOverlaySecondary = document.getElementById("btnOverlaySecondary");
 const btnPause = document.getElementById("btnPause");
 const btnRestartLevel = document.getElementById("btnRestartLevel");
 const btnRestartGame = document.getElementById("btnRestartGame");
+const btnFullscreen = document.getElementById("btnFullscreen");
+
+btnFullscreen.disabled = !document.fullscreenEnabled;
+btnFullscreen.addEventListener("click", () => {
+  const fullscreenAction = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen();
+  fullscreenAction.catch((error) => {
+    console.error("Unable to change fullscreen mode.", error);
+  });
+});
+
+document.addEventListener("fullscreenchange", () => {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  btnFullscreen.textContent = isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen";
+  btnFullscreen.setAttribute("aria-pressed", String(isFullscreen));
+});
 
 // Telemetry & Prediction Elements
 const telemetryStatus = document.getElementById("telemetryStatus");

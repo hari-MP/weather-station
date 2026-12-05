@@ -43,6 +43,12 @@ body {
   flex-direction: column;
 }
 
+html:fullscreen .app-shell {
+  max-width: none;
+  min-height: 100vh;
+  border-radius: 0;
+}
+
 /* HUD Bar */
 .hud-bar {
   display: flex;
