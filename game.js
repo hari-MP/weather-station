@@ -132,6 +132,15 @@ window.addEventListener("keyup", (e) => {
   state.keys[e.key.toLowerCase()] = false;
 });
 
+function clearPressedKeys() {
+  state.keys = {};
+}
+
+window.addEventListener("blur", clearPressedKeys);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearPressedKeys();
+});
+
 // Button Listeners
 btnRestartLevel.addEventListener("click", () => {
   state.score = state.levelStartScore;
