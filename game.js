@@ -143,6 +143,10 @@ window.addEventListener("keydown", (e) => {
     togglePause();
     return;
   }
+  if (e.key.toLowerCase() === "r" && !e.repeat && ["PLAYING", "PAUSED"].includes(state.mode)) {
+    restartCurrentLevel();
+    return;
+  }
 
   state.keys[e.key.toLowerCase()] = true;
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
@@ -190,10 +194,12 @@ document.addEventListener("visibilitychange", () => {
 // Button Listeners
 btnPause.addEventListener("click", togglePause);
 
-btnRestartLevel.addEventListener("click", () => {
+function restartCurrentLevel() {
   state.score = state.levelStartScore;
   initLevel(state.level);
-});
+}
+
+btnRestartLevel.addEventListener("click", restartCurrentLevel);
 
 btnRestartGame.addEventListener("click", () => {
   state.score = 0;
