@@ -138,6 +138,11 @@ const state = {
 
 // Input Listeners
 window.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() === "p" && !e.repeat) {
+    togglePause();
+    return;
+  }
+
   state.keys[e.key.toLowerCase()] = true;
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
     e.preventDefault();
